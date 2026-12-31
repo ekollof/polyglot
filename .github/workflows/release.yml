@@ -17,7 +17,11 @@ jobs:
           python-version: "3.14"
       - uses: astral-sh/setup-uv@v5
       - name: Install system audio libraries
-        run: sudo apt-get update && sudo apt-get install -y libportaudio2 libpulse0
+        run: sudo apt-get update && sudo apt-get install -y libportaudio2 libpulse0 pulseaudio
+      - name: Start dummy PulseAudio server for headless tests
+        run: |
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=dummy || true
       - name: Install dependencies
         run: uv sync
       - name: Run tests
