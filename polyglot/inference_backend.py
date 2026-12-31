@@ -52,7 +52,7 @@ def torch_devices() -> list[str]:
 
 def backend_name(model, default: str = "PyTorch CPU") -> str:
     """Report actual component placement, including a runtime CPU fallback."""
-    from openvino_decoder import OpenVINODecoder
+    from polyglot.openvino_decoder import OpenVINODecoder
 
     encoder = getattr(model, "encoder", None)
     if isinstance(encoder, CachedAudioEncoder):
@@ -204,7 +204,7 @@ def _openvino_encoder(model, model_name: str):
 def _openvino_decoder(model):
     import openvino as ov
 
-    from openvino_decoder import compile_decoder
+    from polyglot.openvino_decoder import compile_decoder
 
     core = ov.Core()
     config = _openvino_config()

@@ -2,7 +2,7 @@
 
 import unittest
 
-from sentence_buffer import SentenceBuffer, completed_sentences
+from polyglot.sentence_buffer import SentenceBuffer, completed_sentences
 
 
 class SentenceBufferTests(unittest.TestCase):

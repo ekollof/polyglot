@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, Mock, patch
 
 from textual.widgets import Label, RichLog, Select
 
-from app import (
+from polyglot.app import (
     DEFAULT_ENGINE_OPTION,
     ConfirmDownload,
     PolyglotApp,
@@ -14,7 +14,7 @@ from app import (
     _make_lang_tag_line,
     _merged_line_lang,
 )
-from translator import ENGINE_OLLAMA
+from polyglot.translator import ENGINE_OLLAMA
 
 
 class SentenceApp(PolyglotApp):
@@ -85,11 +85,11 @@ class SentenceTranslationTests(unittest.IsolatedAsyncioTestCase):
     def make_app(self):
         with (
             patch(
-                "app.list_input_devices",
+                "polyglot.app.list_input_devices",
                 return_value=[{"index": 0, "name": "Fixture input", "group": "sound"}],
             ),
-            patch("app.default_device", return_value=0),
-            patch("app.Translator"),
+            patch("polyglot.app.default_device", return_value=0),
+            patch("polyglot.app.Translator"),
         ):
             return SentenceApp()
 
@@ -435,7 +435,7 @@ class SentenceTranslationTests(unittest.IsolatedAsyncioTestCase):
         async with app.run_test(size=(140, 40)) as pilot:
             await pilot.pause()
             with patch(
-                "app.list_input_devices",
+                "polyglot.app.list_input_devices",
                 return_value=[
                     {"index": 3, "name": "New input", "group": "sound"},
                 ],

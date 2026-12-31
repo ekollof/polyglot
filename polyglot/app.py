@@ -18,7 +18,7 @@ from __future__ import annotations
 
 # Pre-warm tqdm's multiprocessing lock FIRST, before any fd redirects.
 # This triggers the resource_tracker subprocess while all fds are clean.
-from suppress_alsa import prewarm_tqdm_lock
+from polyglot.suppress_alsa import prewarm_tqdm_lock
 
 prewarm_tqdm_lock()
 
@@ -49,10 +49,10 @@ from textual.widgets import (
 from textual.widgets._select import SelectOverlay  # type: ignore[attr-defined]
 from textual.widgets.option_list import Option  # type: ignore[attr-defined]
 
-from audio import AudioCapture, default_device, list_input_devices
-from sentence_buffer import SentenceBuffer
-from transcriber import Transcriber
-from translator import (
+from polyglot.audio import AudioCapture, default_device, list_input_devices
+from polyglot.sentence_buffer import SentenceBuffer
+from polyglot.transcriber import Transcriber
+from polyglot.translator import (
     ENGINE_ARGOS,
     ENGINE_GOOGLE,
     ENGINE_LIBRETRANSLATE,

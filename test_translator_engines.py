@@ -4,7 +4,7 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from translator import (
+from polyglot.translator import (
     ENGINE_ARGOS,
     ENGINE_GOOGLE,
     ENGINE_NLLB,
@@ -195,7 +195,7 @@ class ModelAvailabilityTests(unittest.TestCase):
 
     def test_nllb_availability_uses_the_hf_cache(self):
         tr = make_translator()
-        with patch("translator._nllb_model_cached", return_value=True):
+        with patch("polyglot.translator._nllb_model_cached", return_value=True):
             self.assertTrue(
                 tr.is_model_available(
                     ENGINE_NLLB, "facebook/nllb-200-distilled-600M"

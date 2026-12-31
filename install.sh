@@ -302,7 +302,7 @@ verify_model() {
     .venv/bin/python - "$MODEL" <<'PY'
 import sys
 
-from inference_backend import load_whisper, torch_devices
+from polyglot.inference_backend import load_whisper, torch_devices
 
 print("PyTorch candidates:", torch_devices())
 model, name = load_whisper(sys.argv[1])
@@ -322,7 +322,7 @@ install_launcher() {
 #!/bin/sh
 $LAUNCHER_MARKER
 # Refresh with $ROOT/install.sh after moving the checkout.
-exec "$ROOT/.venv/bin/python" "$ROOT/app.py" "\$@"
+exec "$ROOT/.venv/bin/python" -m polyglot.app "\$@"
 EOF
     chmod +x "$target"
     log "Installed launcher: $target"
@@ -351,9 +351,9 @@ run_hint() {
 Start the app with:
   polyglot
 or directly:
-  .venv/bin/python app.py 2>>/tmp/polyglot.log
+  .venv/bin/python -m polyglot.app 2>>/tmp/polyglot.log
 
-Do not run 'uv sync' or 'uv run python app.py' afterwards: they reinstall the
+Do not run 'uv sync' or 'uv run python -m polyglot.app' afterwards: they reinstall the
 CPU wheels and silently demote the app to OpenVINO CPU. Re-run ./install.sh
 for the accelerated environment instead. 'uv run --no-sync' is safe.
 EOF
@@ -364,7 +364,7 @@ EOF
 Start the app with:
   polyglot
 or directly:
-  .venv/bin/python app.py 2>>/tmp/polyglot.log
+  .venv/bin/python -m polyglot.app 2>>/tmp/polyglot.log
 EOF
             ;;
     esac

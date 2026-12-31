@@ -1,7 +1,32 @@
 [project]
-name = "polyglot"
+name = "polyglot-tui"
 version = "0.1.0"
 description = "Real-time multilingual transcription and translation TUI"
+readme = "README.md"
+license = "MIT"
+authors = [
+    { name = "Emiel Kollof", email = "emiel@kollof.nl" },
+]
+keywords = [
+    "speech-recognition",
+    "transcription",
+    "translation",
+    "whisper",
+    "multilingual",
+    "tui",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Natural Language :: English",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Text Processing :: Linguistic",
+]
 requires-python = ">=3.14"
 dependencies = [
     "argostranslate>=1.11.0",
@@ -22,28 +47,23 @@ dependencies = [
     "transformers>=4.44",
 ]
 
+[project.urls]
+Homepage = "https://github.com/ekollof/polyglot"
+Repository = "https://github.com/ekollof/polyglot"
+Issues = "https://github.com/ekollof/polyglot/issues"
+
 [project.scripts]
-polyglot = "app:main"
+polyglot = "polyglot.app:main"
 
 [build-system]
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
-# Flat layout: the application is a set of top-level modules, not a package.
-# Listing them explicitly keeps setuptools from guessing (and from pulling in
-# the test_*.py files or failing on multiple top-level modules).
+# The application is a single `polyglot` package (not flat top-level modules),
+# so setuptools never has to guess at discovery and the test_*.py files and
+# build/ leftovers stay out of the distribution.
 [tool.setuptools]
-py-modules = [
-    "app",
-    "audio",
-    "inference_backend",
-    "openvino_decoder",
-    "sentence_buffer",
-    "speech_quality",
-    "suppress_alsa",
-    "transcriber",
-    "translator",
-]
+packages = ["polyglot"]
 
 # Keep PyTorch and its audio extension on matching CPU builds by default.
 # See https://docs.astral.sh/uv/guides/integration/pytorch/ for GPU indexes.

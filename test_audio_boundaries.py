@@ -6,8 +6,8 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-from speech_quality import rolling_audio_boundary
-from transcriber import WHISPER_RATE, Transcriber
+from polyglot.speech_quality import rolling_audio_boundary
+from polyglot.transcriber import WHISPER_RATE, Transcriber
 
 
 class AudioBoundaryTests(unittest.TestCase):

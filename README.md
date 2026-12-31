@@ -67,6 +67,22 @@ To check the devices OpenVINO can access as your normal user:
 
 ## Installation
 
+### From PyPI
+
+```bash
+uv tool install polyglot-tui
+polyglot
+```
+
+(`pipx install polyglot-tui` or `pip install polyglot-tui` work too.)
+This installs the `polyglot` console command with all Python dependencies,
+including PyTorch — expect several GB on first install. Python ≥ 3.14 is
+required. GPU users (especially AMD/ROCm, where the PyPI wheels use CPU
+PyTorch) should prefer the source install below with `./install.sh`,
+which selects the matching accelerated backend.
+
+### From source
+
 ```bash
 git clone git@github.com:ekollof/polyglot.git
 cd polyglot
@@ -102,7 +118,7 @@ uv venv --system-site-packages
 uv sync --no-install-package torch --no-install-package torchaudio --no-install-package triton
 ```
 
-All three exclusions matter: the venv must not shadow the system `torch`, `torchaudio`, or `triton`. The locked `triton` is built for the CPU wheel and fails ROCm kernel compilation with `PassManager::run failed`, which makes Whisper's warmup fail and silently demotes the run to OpenVINO CPU. `uv sync` installs the excluded packages again unless the flags are repeated, and `uv run` syncs before running, so start the app with `uv run --no-sync python app.py` or `.venv/bin/python app.py`. The log then reports `Whisper model loaded — PyTorch ROCm` with FP16 enabled.
+All three exclusions matter: the venv must not shadow the system `torch`, `torchaudio`, or `triton`. The locked `triton` is built for the CPU wheel and fails ROCm kernel compilation with `PassManager::run failed`, which makes Whisper's warmup fail and silently demotes the run to OpenVINO CPU. `uv sync` installs the excluded packages again unless the flags are repeated, and `uv run` syncs before running, so start the app with `uv run --no-sync python -m polyglot.app` or `.venv/bin/python -m polyglot.app`. The log then reports `Whisper model loaded — PyTorch ROCm` with FP16 enabled.
 
 ## Updating
 
@@ -133,12 +149,12 @@ polyglot 2>>/tmp/polyglot.log
 The launcher written by `install.sh` runs this checkout's `.venv`. Without it:
 
 ```bash
-.venv/bin/python app.py 2>>/tmp/polyglot.log
+.venv/bin/python -m polyglot.app 2>>/tmp/polyglot.log
 # or, without re-syncing the venv:
-uv run --no-sync python app.py
+uv run --no-sync python -m polyglot.app
 ```
 
-Application logs go to `/tmp/polyglot.log` regardless of redirection (configured in `app.py`); stdout/stderr carry only the TUI and native-library messages.
+Application logs go to `/tmp/polyglot.log` regardless of redirection (configured in `polyglot/app.py`); stdout/stderr carry only the TUI and native-library messages.
 
 ## Configuration
 
@@ -254,12 +270,16 @@ This adds a deliberate wait for sentence completion in the translation pane. The
 
 | File | Purpose |
 |------|---------|
-| `app.py` | Textual TUI, translation worker, UI callbacks |
-| `transcriber.py` | VAD, Whisper inference, language detection |
-| `inference_backend.py` | Accelerator detection, validation, encoder placement, and fallback |
-| `openvino_decoder.py` | GPU decoder graphs, Whisper-compatible KV caches, and CPU/GPU probes |
-| `speech_quality.py` | Queue coalescing, timestamped language evidence, fusion, and confidence checks |
-| `sentence_buffer.py` | Confirmed sentence assembly across audio windows before translation |
-| `translator.py` | Multi-engine translator (Google/MyMemory/LibreTranslate/Ollama/Argos) |
-| `audio.py` | PulseAudio device enumeration, sounddevice capture |
-| `suppress_alsa.py` | Suppress ALSA error spam on Linux |
+| `polyglot/app.py` | Textual TUI, translation worker, UI callbacks |
+| `polyglot/transcriber.py` | VAD, Whisper inference, language detection |
+| `polyglot/inference_backend.py` | Accelerator detection, validation, encoder placement, and fallback |
+| `polyglot/openvino_decoder.py` | GPU decoder graphs, Whisper-compatible KV caches, and CPU/GPU probes |
+| `polyglot/speech_quality.py` | Queue coalescing, timestamped language evidence, fusion, and confidence checks |
+| `polyglot/sentence_buffer.py` | Confirmed sentence assembly across audio windows before translation |
+| `polyglot/translator.py` | Multi-engine translator (Google/MyMemory/LibreTranslate/Ollama/OpenAI-compatible/NLLB-200/Argos) |
+| `polyglot/audio.py` | PulseAudio device enumeration, sounddevice capture |
+| `polyglot/suppress_alsa.py` | Suppress ALSA error spam on Linux |
+
+## License
+
+MIT — see [LICENSE](LICENSE).

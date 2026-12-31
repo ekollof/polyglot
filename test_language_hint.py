@@ -6,8 +6,8 @@ from unittest.mock import Mock
 
 import numpy as np
 
-from speech_quality import LanguageEvidence
-from transcriber import Transcriber
+from polyglot.speech_quality import LanguageEvidence
+from polyglot.transcriber import Transcriber
 
 
 def segment(text: str, logprob: float, silent: float = 0.0) -> dict:
@@ -73,7 +73,7 @@ class CommitLanguageHintTests(unittest.TestCase):
     def test_stale_language_is_not_used_as_a_hint(self):
         import time
 
-        from transcriber import LANG_STALE_SECONDS
+        from polyglot.transcriber import LANG_STALE_SECONDS
 
         self.transcriber._detected_lang = "fa"
         self.transcriber._detected_confidence = 0.97

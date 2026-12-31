@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 import torch
 
-from inference_backend import (
+from polyglot.inference_backend import (
     CachedAudioEncoder,
     OpenVINOEncoder,
     _load_torch,
@@ -92,7 +92,7 @@ class BackendTests(unittest.TestCase):
             patch("torch.xpu.is_available", return_value=True),
             patch("torch.xpu.device_count", return_value=1),
             patch("torch.backends.mps.is_available", return_value=False),
-            self.assertLogs("inference_backend", level="WARNING"),
+            self.assertLogs("polyglot.inference_backend", level="WARNING"),
         ):
             self.assertEqual(torch_devices(), ["xpu:0"])
 
@@ -120,11 +120,11 @@ class BackendTests(unittest.TestCase):
         ):
             with (
                 self.subTest(label=label),
-                patch("inference_backend.torch_devices", return_value=[selected]),
+                patch("polyglot.inference_backend.torch_devices", return_value=[selected]),
                 patch("torch.version.hip", hip),
-                patch("inference_backend._load_torch") as load,
-                patch("inference_backend._warmup_torch", return_value=False),
-                patch("inference_backend._openvino_encoder") as ov,
+                patch("polyglot.inference_backend._load_torch") as load,
+                patch("polyglot.inference_backend._warmup_torch", return_value=False),
+                patch("polyglot.inference_backend._openvino_encoder") as ov,
             ):
                 model, backend = load_whisper("tiny")
                 self.assertIs(model, load.return_value)
@@ -137,13 +137,13 @@ class BackendTests(unittest.TestCase):
 
     def test_failed_gpu_warmup_tries_another_gpu(self):
         with (
-            patch("inference_backend.torch_devices", return_value=["cuda:0", "xpu:0"]),
-            patch("inference_backend._load_torch") as load,
+            patch("polyglot.inference_backend.torch_devices", return_value=["cuda:0", "xpu:0"]),
+            patch("polyglot.inference_backend._load_torch") as load,
             patch(
-                "inference_backend._warmup_torch",
+                "polyglot.inference_backend._warmup_torch",
                 side_effect=[RuntimeError("unsupported kernel"), True],
             ),
-            self.assertLogs("inference_backend", level="WARNING"),
+            self.assertLogs("polyglot.inference_backend", level="WARNING"),
         ):
             model, backend = load_whisper("tiny")
         self.assertEqual(backend, "PyTorch XPU")
@@ -155,14 +155,14 @@ class BackendTests(unittest.TestCase):
     def test_broken_gpu_falls_back_to_cpu(self):
         model = SimpleNamespace(encoder=Encoder(), decoder=None)
         with (
-            patch("inference_backend.torch_devices", return_value=["cuda:0"]),
+            patch("polyglot.inference_backend.torch_devices", return_value=["cuda:0"]),
             patch(
-                "inference_backend._load_torch",
+                "polyglot.inference_backend._load_torch",
                 side_effect=[RuntimeError("GPU failed"), model],
             ) as load,
-            patch("inference_backend._openvino_encoder", return_value=None),
-            patch("inference_backend._openvino_decoder", return_value=None),
-            self.assertLogs("inference_backend", level="WARNING"),
+            patch("polyglot.inference_backend._openvino_encoder", return_value=None),
+            patch("polyglot.inference_backend._openvino_decoder", return_value=None),
+            self.assertLogs("polyglot.inference_backend", level="WARNING"),
         ):
             _, backend = load_whisper("tiny")
         self.assertEqual(backend, "PyTorch CPU")
@@ -170,9 +170,9 @@ class BackendTests(unittest.TestCase):
 
     def test_explicit_cpu_bypasses_accelerators(self):
         with (
-            patch("inference_backend._load_torch") as load,
-            patch("inference_backend._warmup_torch", return_value=False),
-            patch("inference_backend._openvino_encoder") as ov,
+            patch("polyglot.inference_backend._load_torch") as load,
+            patch("polyglot.inference_backend._warmup_torch", return_value=False),
+            patch("polyglot.inference_backend._openvino_encoder") as ov,
         ):
             _, backend = load_whisper("tiny", device="cpu")
         load.assert_called_once_with("tiny", "cpu")
@@ -187,11 +187,11 @@ class BackendTests(unittest.TestCase):
             model = SimpleNamespace(encoder=Encoder(), decoder=None)
             with (
                 self.subTest(error=error),
-                patch("inference_backend.torch_devices", return_value=[]),
-                patch("inference_backend._load_torch", return_value=model),
-                patch("inference_backend._openvino_encoder", side_effect=error),
-                patch("inference_backend._openvino_decoder", side_effect=error),
-                self.assertLogs("inference_backend", level="WARNING"),
+                patch("polyglot.inference_backend.torch_devices", return_value=[]),
+                patch("polyglot.inference_backend._load_torch", return_value=model),
+                patch("polyglot.inference_backend._openvino_encoder", side_effect=error),
+                patch("polyglot.inference_backend._openvino_decoder", side_effect=error),
+                self.assertLogs("polyglot.inference_backend", level="WARNING"),
             ):
                 loaded, backend = load_whisper("tiny")
                 self.assertIs(loaded, model)
@@ -232,7 +232,7 @@ class BackendTests(unittest.TestCase):
 
         with (
             patch("torch.zeros", side_effect=cpu_zeros),
-            self.assertLogs("inference_backend", level="WARNING"),
+            self.assertLogs("polyglot.inference_backend", level="WARNING"),
         ):
             self.assertFalse(_warmup_torch(model, "xpu:0"))
         self.assertEqual(model.embed_audio.call_args.args[0].dtype, torch.float32)
@@ -264,7 +264,7 @@ class BackendTests(unittest.TestCase):
                     request.infer.return_value = failure
                 encoder = OpenVINOEncoder(Encoder(), compiled, "NPU")
                 mel = torch.arange(8, dtype=torch.float32).reshape(1, 2, 4)
-                with self.assertLogs("inference_backend", level="ERROR"):
+                with self.assertLogs("polyglot.inference_backend", level="ERROR"):
                     result = encoder(mel)
                 self.assertTrue(torch.equal(result, Encoder()(mel)))
                 self.assertTrue(torch.equal(encoder(mel), result))
@@ -288,7 +288,7 @@ class BackendTests(unittest.TestCase):
             patch.dict("os.environ", {"XDG_CACHE_HOME": cache}),
             patch("openvino.Core") as core,
             patch("openvino.convert_model"),
-            self.assertLogs("inference_backend", level="WARNING"),
+            self.assertLogs("polyglot.inference_backend", level="WARNING"),
         ):
             core.return_value.available_devices = ["CPU", "NPU"]
             core.return_value.compile_model.side_effect = [

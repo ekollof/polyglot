@@ -21,18 +21,18 @@ This file describes the project, conventions, and working rules for AI agents (O
 - Venv: `.venv/` — always use `.venv/bin/python`
 - Update: `git pull && ./install.sh` (never plain `uv sync` on this ROCm setup)
 - Venv is created with `--system-site-packages`: `torch`, `torchaudio`, and `triton` come from the Arch ROCm packages, not the CPU wheels. `./install.sh` sets this up; to re-sync manually use `uv sync --no-install-package torch --no-install-package torchaudio --no-install-package triton`. `uv add` also runs a sync, so use those flags (or re-run `./install.sh`) after changing dependencies
-- Run: `cd /home/andrath/Code/polyglot && .venv/bin/python app.py 2>>/tmp/polyglot.log`
+- Run: `cd /home/andrath/Code/polyglot && .venv/bin/python -m polyglot.app 2>>/tmp/polyglot.log`
 - Syntax check after every change: `.venv/bin/python -m py_compile <file>`
 
 ## Key files
 
 | File | Role |
 |------|------|
-| `app.py` | Textual TUI, `TranslationWorker`, all UI callbacks |
-| `transcriber.py` | VAD thread, Inference thread, LangID thread, `Transcriber` class |
-| `translator.py` | `Translator` class — multi-engine, thread-safe |
-| `audio.py` | PulseAudio enumeration, `AudioCapture` |
-| `suppress_alsa.py` | ALSA noise suppression, tqdm pre-warm |
+| `polyglot/app.py` | Textual TUI, `TranslationWorker`, all UI callbacks |
+| `polyglot/transcriber.py` | VAD thread, Inference thread, LangID thread, `Transcriber` class |
+| `polyglot/translator.py` | `Translator` class — multi-engine, thread-safe |
+| `polyglot/audio.py` | PulseAudio enumeration, `AudioCapture` |
+| `polyglot/suppress_alsa.py` | ALSA noise suppression, tqdm pre-warm |
 
 ## Architecture rules
 

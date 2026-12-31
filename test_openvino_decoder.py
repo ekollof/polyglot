@@ -8,8 +8,8 @@ from unittest.mock import Mock, patch
 import torch
 from whisper.model import ModelDimensions, Whisper
 
-from inference_backend import backend_name
-from openvino_decoder import (
+from polyglot.inference_backend import backend_name
+from polyglot.openvino_decoder import (
     CrossAttentionGraph,
     DecoderGraph,
     OpenVINODecoder,
@@ -93,7 +93,7 @@ class DecoderTests(unittest.TestCase):
                 model.decoder.request.fail = True
                 step = torch.tensor([[6]])
                 tokens = torch.cat((tokens, step), dim=1)
-                with self.assertLogs("openvino_decoder", level="ERROR"):
+                with self.assertLogs("polyglot.openvino_decoder", level="ERROR"):
                     actual = model.decoder(step, audio, cache)
                 torch.testing.assert_close(actual, reference(tokens, audio)[:, -1:])
                 self.assertFalse(model.decoder.active)
@@ -137,14 +137,14 @@ class DecoderTests(unittest.TestCase):
                 core = Mock()
                 with (
                     patch("openvino.convert_model"),
-                    patch("openvino_decoder.OpenVINODecoder", return_value=decoder),
+                    patch("polyglot.openvino_decoder.OpenVINODecoder", return_value=decoder),
                     patch(
-                        "openvino_decoder.decoder_latency",
+                        "polyglot.openvino_decoder.decoder_latency",
                         side_effect=[(gpu_time, actual), (cpu_time, expected)],
                     ),
                 ):
                     if not valid:
-                        with self.assertLogs("openvino_decoder", level="WARNING"):
+                        with self.assertLogs("polyglot.openvino_decoder", level="WARNING"):
                             result = compile_decoder(model, ["GPU"], core, {})
                     else:
                         result = compile_decoder(model, ["GPU"], core, {})

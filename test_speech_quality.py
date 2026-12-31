@@ -8,14 +8,14 @@ from unittest.mock import Mock, patch
 import numpy as np
 import torch
 
-from speech_quality import (
+from polyglot.speech_quality import (
     LanguageEvidence,
     closest_language_evidence,
     coalesce_inference_work,
     fuse_language_probabilities,
     segment_confidence_reason,
 )
-from transcriber import WHISPER_RATE, Transcriber, _normalize_audio
+from polyglot.transcriber import WHISPER_RATE, Transcriber, _normalize_audio
 
 
 def transcript(text="Hello there.", logprob=-0.1, silence=0.1, language="en"):
@@ -414,7 +414,7 @@ class SpeechQualityTests(unittest.TestCase):
         transcriber._detected_lang, transcriber._detected_confidence = "fr", 0.99
         model = Mock()
         model.transcribe.side_effect = RuntimeError("decode failed")
-        with self.assertLogs("transcriber", level="ERROR"):
+        with self.assertLogs("polyglot.transcriber", level="ERROR"):
             transcriber._infer_commit(
                 model, np.ones(2 * WHISPER_RATE, dtype=np.float32) * 0.1, None
             )
@@ -434,7 +434,7 @@ class SpeechQualityTests(unittest.TestCase):
         model.transcribe.return_value = transcript(
             text="This is clearly English text.", language="en"
         )
-        with patch("transcriber._lingua_detect", return_value=None):
+        with patch("polyglot.transcriber._lingua_detect", return_value=None):
             transcriber._infer_commit(
                 model,
                 np.ones(2 * WHISPER_RATE, dtype=np.float32) * 0.1,
@@ -455,7 +455,7 @@ class SpeechQualityTests(unittest.TestCase):
         model.transcribe.return_value = transcript(
             text="این یک جمله فارسی است.", language="fa"
         )
-        with patch("transcriber._lingua_detect", return_value=None):
+        with patch("polyglot.transcriber._lingua_detect", return_value=None):
             transcriber._infer_commit(
                 model,
                 np.ones(2 * WHISPER_RATE, dtype=np.float32) * 0.1,
@@ -498,7 +498,7 @@ class SpeechQualityTests(unittest.TestCase):
                 model.transcribe.return_value = transcript(
                     text="این یک متن کاملاً فارسی است.", language="en"
                 )
-                with patch("transcriber._lingua_detect", return_value="fa"):
+                with patch("polyglot.transcriber._lingua_detect", return_value="fa"):
                     transcriber._infer_commit(
                         model,
                         np.ones(2 * WHISPER_RATE, dtype=np.float32) * 0.1,

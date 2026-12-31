@@ -7,7 +7,7 @@ from unittest.mock import patch
 import numpy as np
 import sounddevice as sd
 
-from audio import AudioCapture, AudioDeviceLost, list_input_devices
+from polyglot.audio import AudioCapture, AudioDeviceLost, list_input_devices
 
 UMC = {
     "name": "UMC404HD 192k Pro",
@@ -50,8 +50,8 @@ class AudioRateTests(unittest.TestCase):
 
     def test_device_advertising_48000_opens_at_44100(self):
         capture = self._capture()
-        with patch("audio.sd.query_devices", return_value=UMC), patch(
-            "audio.sd.InputStream", side_effect=_rejecting_stream(44100)
+        with patch("polyglot.audio.sd.query_devices", return_value=UMC), patch(
+            "polyglot.audio.sd.InputStream", side_effect=_rejecting_stream(44100)
         ):
             capture._stream_device(12)
         self.assertEqual(capture._last_good_rate, 44100)
@@ -76,8 +76,8 @@ class AudioRateTests(unittest.TestCase):
                 "Error opening InputStream: Device unavailable [PaErrorCode -9985]"
             )
 
-        with patch("audio.sd.query_devices", return_value=UMC), patch(
-            "audio.sd.InputStream", side_effect=busy
+        with patch("polyglot.audio.sd.query_devices", return_value=UMC), patch(
+            "polyglot.audio.sd.InputStream", side_effect=busy
         ):
             with self.assertRaises(sd.PortAudioError):
                 capture._stream_device(12)
@@ -101,8 +101,8 @@ class AudioRateTests(unittest.TestCase):
             capture._switch_event.set()
             return stream
 
-        with patch("audio.sd.query_devices", return_value=UMC), patch(
-            "audio.sd.InputStream", side_effect=opener
+        with patch("polyglot.audio.sd.query_devices", return_value=UMC), patch(
+            "polyglot.audio.sd.InputStream", side_effect=opener
         ):
             capture._stream_device(12)
         # 44.1 kHz is resampled to Whisper's 16 kHz.
@@ -124,14 +124,14 @@ class NodeWatchTests(unittest.TestCase):
         self.capture._DEVICE_WATCH_S = 0.01
 
     def test_locate_device_finds_the_current_index(self):
-        with patch("audio.sd.query_devices", return_value=BRAVE):
+        with patch("polyglot.audio.sd.query_devices", return_value=BRAVE):
             self.assertEqual(self.capture._locate_device(15, "Brave"), 15)
 
     def test_locate_device_reports_a_moved_index(self):
         def query(index=None):
             return UMC if index == 15 else [UMC, BRAVE]
 
-        with patch("audio.sd.query_devices", side_effect=query):
+        with patch("polyglot.audio.sd.query_devices", side_effect=query):
             self.assertEqual(self.capture._locate_device(15, "Brave"), 1)
 
     def test_locate_device_returns_none_when_the_node_is_gone(self):
@@ -140,12 +140,12 @@ class NodeWatchTests(unittest.TestCase):
                 return [UMC]
             raise sd.PortAudioError("PaErrorCode -9999")
 
-        with patch("audio.sd.query_devices", side_effect=query):
+        with patch("polyglot.audio.sd.query_devices", side_effect=query):
             self.assertIsNone(self.capture._locate_device(15, "Brave"))
 
     def test_open_stream_raises_when_the_watched_node_disappears(self):
-        with patch("audio.sd.query_devices", return_value=BRAVE), patch(
-            "audio.sd.InputStream", side_effect=lambda **kwargs: _Stream(**kwargs)
+        with patch("polyglot.audio.sd.query_devices", return_value=BRAVE), patch(
+            "polyglot.audio.sd.InputStream", side_effect=lambda **kwargs: _Stream(**kwargs)
         ), patch.object(AudioCapture, "_locate_device", return_value=None):
             with self.assertRaises(AudioDeviceLost):
                 self.capture._stream_until_switched(
@@ -153,7 +153,7 @@ class NodeWatchTests(unittest.TestCase):
                 )
 
     def test_open_stream_is_not_watched_for_non_jack_devices(self):
-        with patch("audio.sd.InputStream", side_effect=lambda **kwargs: _Stream(**kwargs)):
+        with patch("polyglot.audio.sd.InputStream", side_effect=lambda **kwargs: _Stream(**kwargs)):
             self.capture._switch_event.set()
             self.capture._stream_until_switched(
                 12, "UMC404HD 192k Pro", 48000, 2, watch_node=False
@@ -167,13 +167,13 @@ class NodeWatchTests(unittest.TestCase):
             seen.append(watch_node)
             self.capture._switch_event.set()
 
-        with patch("audio.sd.query_devices", return_value=BRAVE), patch(
-            "audio.sd.query_hostapis", side_effect=lambda i: hosts[i]
+        with patch("polyglot.audio.sd.query_devices", return_value=BRAVE), patch(
+            "polyglot.audio.sd.query_hostapis", side_effect=lambda i: hosts[i]
         ), patch.object(AudioCapture, "_stream_until_switched", side_effect=stream):
             self.capture._stream_device(15)
         alsa = dict(BRAVE, hostapi=0)
-        with patch("audio.sd.query_devices", return_value=alsa), patch(
-            "audio.sd.query_hostapis", side_effect=lambda i: hosts[i]
+        with patch("polyglot.audio.sd.query_devices", return_value=alsa), patch(
+            "polyglot.audio.sd.query_hostapis", side_effect=lambda i: hosts[i]
         ), patch.object(AudioCapture, "_stream_until_switched", side_effect=stream):
             self.capture._stream_device(15)
         self.assertEqual(seen, [True, False])
@@ -218,7 +218,7 @@ class DeviceIdentityTests(unittest.TestCase):
             opened.append((device_index, name))
             capture._switch_event.set()
 
-        with patch("audio.sd.query_devices", side_effect=query), patch.object(
+        with patch("polyglot.audio.sd.query_devices", side_effect=query), patch.object(
             AudioCapture, "_stream_until_switched", side_effect=stream
         ):
             capture._stream_device(21)
@@ -230,7 +230,7 @@ class DeviceIdentityTests(unittest.TestCase):
         def query(index=None):
             return BRAVE if index is None else BRAVE
 
-        with patch("audio.sd.query_devices", side_effect=query):
+        with patch("polyglot.audio.sd.query_devices", side_effect=query):
             with self.assertRaises(AudioDeviceLost):
                 capture._stream_device(9)
 
@@ -239,10 +239,10 @@ class DeviceFilterTests(unittest.TestCase):
     HOSTAPIS = [{"name": "ALSA"}, {"name": "OSS"}, {"name": "JACK Audio Connection Kit"}]
 
     def _list(self, devices, hostapis=HOSTAPIS):
-        with patch("audio.sd.query_devices", return_value=devices), patch(
-            "audio.sd.query_hostapis", return_value=hostapis
-        ), patch("audio._pulse_source_classes", return_value={}), patch(
-            "audio._pulse_app_names", return_value=set()
+        with patch("polyglot.audio.sd.query_devices", return_value=devices), patch(
+            "polyglot.audio.sd.query_hostapis", return_value=hostapis
+        ), patch("polyglot.audio._pulse_source_classes", return_value={}), patch(
+            "polyglot.audio._pulse_app_names", return_value=set()
         ):
             return list_input_devices()
 

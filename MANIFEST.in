@@ -1,0 +1,9 @@
+# Ship the docs and installer sources in the sdist; everything else
+# (venv, build leftovers, caches, logs) stays out.
+include README.md LICENSE install.sh pyproject.toml
+global-exclude *.py[cod]
+global-exclude *.egg-info
+exclude .venv/*
+exclude build/*
+exclude dist/*
+exclude __pycache__/*

@@ -57,8 +57,8 @@ from typing import Callable, Optional
 import numpy as np
 import torch
 
-from sentence_buffer import completed_sentences
-from speech_quality import (
+from polyglot.sentence_buffer import completed_sentences
+from polyglot.speech_quality import (
     MIN_ROLLING_PAUSE_SECONDS,
     LanguageEvidence,
     closest_language_evidence,
@@ -609,12 +609,12 @@ class Transcriber:
 
     @property
     def backend_name(self) -> str:
-        from inference_backend import backend_name
+        from polyglot.inference_backend import backend_name
 
         return backend_name(self._whisper_model, self._backend_name)
 
     def _load_models(self):
-        from inference_backend import load_whisper
+        from polyglot.inference_backend import load_whisper
 
         model, self._backend_name = load_whisper(
             self.model_name, device=self._requested_device
