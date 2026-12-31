@@ -25,6 +25,7 @@ prewarm_tqdm_lock()
 import asyncio
 import concurrent.futures
 import os
+import sys
 import logging
 import queue
 import threading
@@ -1635,6 +1636,10 @@ class PolyglotApp(App):
 
 
 def main() -> None:
+    if len(sys.argv) > 1 and sys.argv[1] == "setup":
+        from polyglot.setup import main as setup_main
+
+        raise SystemExit(setup_main(sys.argv[2:]))
     app = PolyglotApp()
     app.run()
 

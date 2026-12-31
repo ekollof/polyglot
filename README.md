@@ -71,15 +71,21 @@ To check the devices OpenVINO can access as your normal user:
 
 ```bash
 uv tool install polyglot-tui
+polyglot setup            # check torch matches your GPU; prints the fix if not
+polyglot setup --download # also pre-fetch the default Whisper model (turbo)
 polyglot
 ```
 
-(`pipx install polyglot-tui` or `pip install polyglot-tui` work too.)
+`polyglot setup` probes the hardware (ROCm/CUDA/XPU/MPS/OpenVINO) against the
+installed PyTorch build and exits non-zero with the exact reinstall command
+when they mismatch — e.g. an AMD GPU with the default CPU wheels. Use
+`--model NAME` to pre-fetch a different Whisper model. (`pipx install
+polyglot-tui` or `pip install polyglot-tui` work too; run setup the same way.)
 This installs the `polyglot` console command with all Python dependencies,
 including PyTorch — expect several GB on first install. Python ≥ 3.14 is
-required. GPU users (especially AMD/ROCm, where the PyPI wheels use CPU
-PyTorch) should prefer the source install below with `./install.sh`,
-which selects the matching accelerated backend.
+required. GPU users (especially AMD/ROCm on Arch, where the distro ROCm
+PyTorch should be reused) may prefer the source install below with
+`./install.sh`, which selects the matching accelerated backend.
 
 ### From source
 
